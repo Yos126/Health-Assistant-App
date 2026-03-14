@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:HS.ViewModels"
+             x:Class="HS.Pages.HomePage"
+             x:DataType="vm:HomeViewModel"
+             Title="首页">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="16">
+            <Label Text="{Binding GreetingText}" FontSize="22" FontAttributes="Bold" />
+            <Label Text="{Binding LatestWeightSummary}" FontSize="14"
+                   TextColor="{StaticResource Gray500}" />
+            <Button Text="退出" Command="{Binding LogoutCommand}"
+                    HorizontalOptions="Start" />
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

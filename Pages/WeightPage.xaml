@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:HS.ViewModels"
+             xmlns:models="clr-namespace:HS.Models"
+             x:Class="HS.Pages.WeightPage"
+             x:DataType="vm:WeightViewModel"
+             Title="体重">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+
+        <VerticalStackLayout Grid.Row="0" Padding="16,16,16,8" Spacing="10">
+            <Label Text="记录体重" FontSize="18" FontAttributes="Bold" />
+            <Entry Placeholder="体重（kg）" Text="{Binding NewWeightText}" Keyboard="Numeric" />
+            <Entry Placeholder="备注（可选）" Text="{Binding NewNote}" />
+            <Label Text="{Binding ErrorMessage}" TextColor="Red" IsVisible="{Binding HasError}" />
+            <Button Text="添加记录" Command="{Binding AddEntryCommand}"
+                    IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}" />
+        </VerticalStackLayout>
+
+        <BoxView Grid.Row="1" HeightRequest="0.5" Color="{StaticResource Gray200}" />
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Entries}">
+            <CollectionView.EmptyView>
+                <Label Text="暂无记录" HorizontalOptions="Center" Margin="0,40" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:WeightEntry">
+                    <Grid ColumnDefinitions="*,Auto" Padding="16,12">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="{Binding WeightKg, StringFormat='{0:F1} kg'}"
+                                   FontSize="16" FontAttributes="Bold" />
+                            <Label Text="{Binding RecordedAt, StringFormat='{0:MM-dd HH:mm}'}"
+                                   FontSize="12" TextColor="{StaticResource Gray500}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1" Text="{Binding Note}" FontSize="12"
+                               TextColor="{StaticResource Gray500}" VerticalOptions="Center" />
+                        <BoxView HeightRequest="0.5" Color="{StaticResource Gray200}"
+                                 Grid.ColumnSpan="2" VerticalOptions="End" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+    </Grid>
+
+</ContentPage>

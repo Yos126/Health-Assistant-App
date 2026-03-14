@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:HS.ViewModels"
+             x:Class="HS.Pages.LoginPage"
+             x:DataType="vm:LoginViewModel"
+             Shell.NavBarIsVisible="False"
+             Title="登录">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="16" VerticalOptions="Center">
+            <Label Text="登录" FontSize="28" FontAttributes="Bold" HorizontalOptions="Center" />
+            <Entry Placeholder="邮箱" Text="{Binding Email}" Keyboard="Email" ReturnCommand="{Binding LoginCommand}" />
+            <Entry Placeholder="密码" Text="{Binding Password}" IsPassword="True" ReturnCommand="{Binding LoginCommand}" />
+            <Label Text="{Binding ErrorMessage}" TextColor="Red" IsVisible="{Binding HasError}" HorizontalOptions="Center" />
+            <Button Text="登录" Command="{Binding LoginCommand}"
+                    IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}" />
+            <Label Text="还没有账号？创建账号"
+                   HorizontalOptions="Center"
+                   TextColor="{StaticResource Primary}">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnCreateAccountTapped" />
+                </Label.GestureRecognizers>
+            </Label>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

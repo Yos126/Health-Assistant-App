@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(\"/c/Program Files/WinRAR/UnRAR.exe\" l \"C:/Users/1/HealthAssistant.Base.rar\")",
+      "Bash(\"/c/Program Files/WinRAR/UnRAR.exe\" x -o+ \"C:/Users/1/HealthAssistant.Base.rar\" \"/tmp/\")",
+      "Bash(dotnet build:*)"
+    ]
+  }
+}

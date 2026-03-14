@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:HS.ViewModels"
+             x:Class="HS.Pages.ProfilePage"
+             x:DataType="vm:ProfileViewModel"
+             Title="档案">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="16">
+            <Label Text="个人档案" FontSize="22" FontAttributes="Bold" />
+            <Label Text="昵称" FontSize="12" TextColor="{StaticResource Gray500}" />
+            <Entry Placeholder="昵称" Text="{Binding Nickname}" />
+            <Label Text="身高（cm）" FontSize="12" TextColor="{StaticResource Gray500}" />
+            <Entry Placeholder="如：170" Text="{Binding HeightText}" Keyboard="Numeric" />
+            <Label Text="出生日期" FontSize="12" TextColor="{StaticResource Gray500}" />
+            <Entry Placeholder="yyyy-MM-dd" Text="{Binding BirthDateText}" Keyboard="Default" />
+            <Label Text="性别" FontSize="12" TextColor="{StaticResource Gray500}" />
+            <Picker Title="选择性别" SelectedItem="{Binding Gender}">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>男</x:String>
+                        <x:String>女</x:String>
+                        <x:String>其他</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
+            <Label Text="{Binding ErrorMessage}" TextColor="Red" IsVisible="{Binding HasError}" />
+            <Button Text="保存" Command="{Binding SaveCommand}"
+                    IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}" />
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
