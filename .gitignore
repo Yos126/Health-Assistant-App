@@ -23,6 +23,10 @@
 *.snupkg
 **/[Pp]ackages/*
 
+# AI / IDE metadata
+.claude/
+.cursor/
+
 # Others
 *.dbmdl
 *.pfx
