@@ -2,17 +2,103 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:HS.ViewModels"
+             xmlns:views="clr-namespace:HS.Views"
              x:Class="HS.Pages.HomePage"
              x:DataType="vm:HomeViewModel"
-             Title="首页">
+             Title="Home">
 
     <ScrollView>
-        <VerticalStackLayout Padding="24" Spacing="16">
-            <Label Text="{Binding GreetingText}" FontSize="22" FontAttributes="Bold" />
-            <Label Text="{Binding LatestWeightSummary}" FontSize="14"
-                   TextColor="{StaticResource Gray500}" />
-            <Button Text="退出" Command="{Binding LogoutCommand}"
-                    HorizontalOptions="Start" />
+        <VerticalStackLayout Padding="24" Spacing="24">
+            <!-- Header -->
+            <Label Text="Home" FontSize="28" FontAttributes="Bold" />
+
+            <!-- Today 卡片 -->
+            <Border Stroke="{StaticResource Gray200}" BackgroundColor="{StaticResource Gray100}" 
+                    Padding="16" StrokeThickness="1">
+                <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
+                <VerticalStackLayout Spacing="16">
+                    <Label Text="Today" FontSize="18" FontAttributes="Bold" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Border Grid.Column="0" Stroke="{StaticResource Gray200}" BackgroundColor="White" 
+                                Padding="12" StrokeThickness="1">
+                            <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                            <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                                <Label Text="Weight" FontSize="12" TextColor="{StaticResource Gray500}" HorizontalOptions="Center" />
+                                <Label Text="{Binding WeightCardText}" FontSize="16" FontAttributes="Bold" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" Stroke="{StaticResource Gray200}" BackgroundColor="White" 
+                                Padding="12" StrokeThickness="1">
+                            <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                            <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                                <Label Text="BMI" FontSize="12" TextColor="{StaticResource Gray500}" HorizontalOptions="Center" />
+                                <Label Text="{Binding BmiCardText}" FontSize="16" FontAttributes="Bold" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Steps & Calories Burned 模块 -->
+            <Border Stroke="{StaticResource Gray200}" BackgroundColor="{StaticResource Gray100}" 
+                    Padding="16" StrokeThickness="1">
+                <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Border Grid.Column="0" Stroke="{StaticResource Gray200}" BackgroundColor="White" 
+                            Padding="16" StrokeThickness="1">
+                        <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                        <VerticalStackLayout Spacing="4" HorizontalOptions="Center" VerticalOptions="Center">
+                            <Label Text="{Binding StepsText}" FontSize="24" FontAttributes="Bold" HorizontalOptions="Center" />
+                            <Label Text="Steps" FontSize="12" TextColor="{StaticResource Gray500}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Stroke="{StaticResource Gray200}" BackgroundColor="White" 
+                            Padding="16" StrokeThickness="1">
+                        <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                        <VerticalStackLayout Spacing="4" HorizontalOptions="Center" VerticalOptions="Center">
+                            <Label Text="{Binding CaloriesBurnedText}" FontSize="24" FontAttributes="Bold" HorizontalOptions="Center" />
+                            <Label Text="Calories Burned" FontSize="12" TextColor="{StaticResource Gray500}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- 7-day Weight Trend 卡片 -->
+            <Border Stroke="{StaticResource Gray200}" BackgroundColor="{StaticResource Gray100}" 
+                    Padding="16" StrokeThickness="1">
+                <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="7-day Weight Trend" FontSize="18" FontAttributes="Bold" />
+                    <Border Stroke="{StaticResource Gray200}" BackgroundColor="White" 
+                            Padding="12" StrokeThickness="1" MinimumHeightRequest="100">
+                        <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                        <Grid>
+                            <views:WeightTrendChartView TrendData="{Binding TrendData}" 
+                                                        HeightRequest="100" 
+                                                        IsVisible="{Binding HasTrendData}" />
+                            <Label Text="{Binding TrendHint}" FontSize="14" TextColor="{StaticResource Gray500}" 
+                                   HorizontalOptions="Center" VerticalOptions="Center"
+                                   IsVisible="{Binding HasTrendData, Converter={StaticResource InvertedBoolConverter}}" />
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Goal Progress 卡片 -->
+            <Border Stroke="{StaticResource Gray200}" BackgroundColor="{StaticResource Gray100}" 
+                    Padding="16" StrokeThickness="1" IsVisible="{Binding HasGoalProgress}">
+                <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Goal Progress" FontSize="18" FontAttributes="Bold" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="{Binding GoalText}" FontSize="14" TextColor="{StaticResource Gray600}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding ProgressText}" FontSize="14" FontAttributes="Bold" VerticalOptions="Center" />
+                    </Grid>
+                    <ProgressBar Progress="{Binding GoalProgress}" ProgressColor="{StaticResource Primary}" 
+                                 HeightRequest="8" />
+                    <Label Text="{Binding RemainingText}" FontSize="12" TextColor="{StaticResource Gray500}" />
+                </VerticalStackLayout>
+            </Border>
         </VerticalStackLayout>
     </ScrollView>
 

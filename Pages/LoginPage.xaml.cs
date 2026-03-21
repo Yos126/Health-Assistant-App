@@ -14,6 +14,17 @@ public partial class LoginPage : ContentPage
             BindingContext = sp.GetRequiredService<ViewModels.LoginViewModel>();
     }
 
-    private async void OnCreateAccountTapped(object? sender, TappedEventArgs e)
-        => await Shell.Current.GoToAsync("//Register");
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        if (BindingContext is ViewModels.LoginViewModel vm)
+            vm.LoadAndTryAutoLoginCommand.Execute(null);
+    }
+
+    private async void OnForgotPasswordTapped(object? sender, TappedEventArgs e)
+    {
+        var page = Application.Current?.Windows?.FirstOrDefault()?.Page;
+        if (page != null)
+            await page.DisplayAlertAsync("Forgot password", "Password reset is coming soon. Please contact support.", "OK");
+    }
 }

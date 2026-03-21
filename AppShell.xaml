@@ -14,6 +14,9 @@
     <ShellContent
         ContentTemplate="{DataTemplate pages:RegisterPage}"
         Route="Register" />
+    <ShellContent
+        ContentTemplate="{DataTemplate pages:ProfileSetupPage}"
+        Route="ProfileSetup" />
 
     <TabBar Route="MainTabs">
         <ShellContent
@@ -22,12 +25,12 @@
             ContentTemplate="{DataTemplate pages:HomePage}"
             Route="Home" />
         <ShellContent
-            Title="体重"
+            Title="Weight"
             Icon="dotnet_bot.png"
             ContentTemplate="{DataTemplate pages:WeightPage}"
             Route="Weight" />
         <ShellContent
-            Title="档案"
+            Title="Profile"
             Icon="dotnet_bot.png"
             ContentTemplate="{DataTemplate pages:ProfilePage}"
             Route="Profile" />

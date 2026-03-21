@@ -13,7 +13,7 @@
 		<Nullable>enable</Nullable>
 		<NoWarn>$(NoWarn);MVVMTK0045</NoWarn>
 		<MauiXamlInflator>SourceGen</MauiXamlInflator>
-		<ApplicationTitle>健康助手</ApplicationTitle>
+		<ApplicationTitle>Health Assistant</ApplicationTitle>
 		<ApplicationId>com.companyname.hs</ApplicationId>
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
@@ -39,6 +39,9 @@
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+		<PackageReference Include="Plugin.Maui.Pedometer" Version="1.0.0-preview3" />
+		<PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
+		<PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.10" />
 	</ItemGroup>
 
 </Project>

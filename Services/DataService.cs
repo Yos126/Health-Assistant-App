@@ -4,37 +4,44 @@ namespace HS.Services;
 
 public class DataService : IDataService
 {
-    private readonly List<WeightEntry> _weights = new();
-    private readonly List<UserProfile> _profiles = new();
-
-    public Task<List<WeightEntry>> GetWeightEntriesAsync(string userId)
+    public async Task<List<WeightEntry>> GetWeightEntriesAsync(string userId)
     {
-        var result = _weights
+        await DatabaseService.EnsureInitializedAsync();
+        return await DatabaseService.Connection.Table<WeightEntry>()
             .Where(w => w.UserId == userId)
             .OrderByDescending(w => w.RecordedAt)
-            .ToList();
-        return Task.FromResult(result);
+            .ToListAsync();
     }
 
-    public Task AddWeightEntryAsync(WeightEntry entry)
+    public async Task AddWeightEntryAsync(WeightEntry entry)
     {
-        _weights.Add(entry);
-        return Task.CompletedTask;
+        await DatabaseService.EnsureInitializedAsync();
+        await DatabaseService.Connection.InsertAsync(entry);
     }
 
-    public Task<UserProfile?> GetProfileAsync(string userId)
+    public async Task DeleteWeightEntryAsync(string entryId)
     {
-        var profile = _profiles.FirstOrDefault(p => p.UserId == userId);
-        return Task.FromResult(profile);
+        await DatabaseService.EnsureInitializedAsync();
+        await DatabaseService.Connection.DeleteAsync<WeightEntry>(entryId);
     }
 
-    public Task SaveProfileAsync(UserProfile profile)
+    public async Task<UserProfile?> GetProfileAsync(string userId)
     {
-        var existing = _profiles.FindIndex(p => p.UserId == profile.UserId);
-        if (existing >= 0)
-            _profiles[existing] = profile;
+        await DatabaseService.EnsureInitializedAsync();
+        return await DatabaseService.Connection.Table<UserProfile>()
+            .Where(p => p.UserId == userId)
+            .FirstOrDefaultAsync();
+    }
+
+    public async Task SaveProfileAsync(UserProfile profile)
+    {
+        await DatabaseService.EnsureInitializedAsync();
+        var existing = await DatabaseService.Connection.Table<UserProfile>()
+            .Where(p => p.UserId == profile.UserId)
+            .FirstOrDefaultAsync();
+        if (existing != null)
+            await DatabaseService.Connection.UpdateAsync(profile);
         else
-            _profiles.Add(profile);
-        return Task.CompletedTask;
+            await DatabaseService.Connection.InsertAsync(profile);
     }
 }

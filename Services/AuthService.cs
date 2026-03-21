@@ -4,11 +4,17 @@ namespace HS.Services;
 
 public class AuthService : IAuthService
 {
-    private readonly List<AppUser> _users = new();
+    private readonly IDataService _dataService;
     private AppUser? _currentUser;
+
+    public AuthService(IDataService dataService)
+    {
+        _dataService = dataService;
+    }
 
     public bool IsLoggedIn => _currentUser != null;
     public string? CurrentUserId => _currentUser?.Id;
+    public string? CurrentUserEmail => _currentUser?.Email;
 
     public bool TryGetUserId(out string? userId)
     {
@@ -16,32 +22,30 @@ public class AuthService : IAuthService
         return _currentUser != null;
     }
 
-    public Task<(bool success, string? error)> LoginAsync(string email, string password)
+    public async Task<(bool success, string? error)> LoginAsync(string email, string password)
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
-            return Task.FromResult<(bool, string?)>((false, "请输入邮箱和密码"));
+            return (false, "Please enter email and password");
 
-        if (_users.Count > 0)
-        {
-            var user = _users.FirstOrDefault(u =>
-                u.Email.Equals(email, StringComparison.OrdinalIgnoreCase) &&
-                u.PasswordHash == password);
-            if (user == null)
-                return Task.FromResult<(bool, string?)>((false, "邮箱或密码错误"));
-            _currentUser = user;
-        }
-        else
-        {
-            _currentUser = new AppUser { Email = email, CreatedAt = DateTime.UtcNow };
-        }
+        await DatabaseService.EnsureInitializedAsync();
+        var users = await DatabaseService.Connection.Table<AppUser>().ToListAsync();
+        var user = users.FirstOrDefault(u =>
+            string.Equals(u.Email, email, StringComparison.OrdinalIgnoreCase) &&
+            u.PasswordHash == password);
 
-        return Task.FromResult<(bool, string?)>((true, null));
+        if (user == null)
+            return (false, "Invalid email or password");
+
+        _currentUser = user;
+        return (true, null);
     }
 
-    public Task<(bool success, string? error)> RegisterAsync(string email, string password)
+    public async Task<(bool success, string? error)> RegisterAsync(string email, string password, string nickname)
     {
-        if (_users.Any(u => u.Email.Equals(email, StringComparison.OrdinalIgnoreCase)))
-            return Task.FromResult<(bool, string?)>((false, "该邮箱已注册"));
+        await DatabaseService.EnsureInitializedAsync();
+        var users = await DatabaseService.Connection.Table<AppUser>().ToListAsync();
+        if (users.Any(u => string.Equals(u.Email, email, StringComparison.OrdinalIgnoreCase)))
+            return (false, "This email is already in use");
 
         var user = new AppUser
         {
@@ -49,8 +53,13 @@ public class AuthService : IAuthService
             PasswordHash = password,
             CreatedAt = DateTime.UtcNow
         };
-        _users.Add(user);
-        return Task.FromResult<(bool, string?)>((true, null));
+        await DatabaseService.Connection.InsertAsync(user);
+
+        var profile = new UserProfile { UserId = user.Id, Nickname = nickname?.Trim() ?? "" };
+        await _dataService.SaveProfileAsync(profile);
+
+        _currentUser = user;
+        return (true, null);
     }
 
     public void Logout()

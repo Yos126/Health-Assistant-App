@@ -10,13 +10,26 @@ public partial class RegisterViewModel : BaseViewModel
     private readonly IAuthService _authService;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LengthRequirementMet))]
+    [NotifyPropertyChangedFor(nameof(HasUpperCaseRequirementMet))]
+    [NotifyPropertyChangedFor(nameof(HasLowerCaseRequirementMet))]
     private string _email = "";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LengthRequirementMet))]
+    [NotifyPropertyChangedFor(nameof(HasUpperCaseRequirementMet))]
+    [NotifyPropertyChangedFor(nameof(HasLowerCaseRequirementMet))]
     private string _password = "";
 
     [ObservableProperty]
     private string _confirmPassword = "";
+
+    [ObservableProperty]
+    private string _nickname = "";
+
+    public bool LengthRequirementMet => Password.Length >= 8;
+    public bool HasUpperCaseRequirementMet => !string.IsNullOrEmpty(Password) && Regex.IsMatch(Password, @"[A-Z]");
+    public bool HasLowerCaseRequirementMet => !string.IsNullOrEmpty(Password) && Regex.IsMatch(Password, @"[a-z]");
 
     public RegisterViewModel(IAuthService authService)
     {
@@ -28,24 +41,28 @@ public partial class RegisterViewModel : BaseViewModel
     {
         if (IsBusy) return;
 
-        if (string.IsNullOrWhiteSpace(Email) ||
-            !Regex.IsMatch(Email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+        if (string.IsNullOrWhiteSpace(Nickname))
         {
-            SetError("请输入有效的邮箱地址");
+            SetError("Please enter a nickname");
             return;
         }
 
-        if (Password.Length < 8 ||
-            !Regex.IsMatch(Password, @"[A-Z]") ||
-            !Regex.IsMatch(Password, @"[a-z]"))
+        if (string.IsNullOrWhiteSpace(Email) ||
+            !Regex.IsMatch(Email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
         {
-            SetError("密码须至少 8 位，并包含大小写字母");
+            SetError("Please enter a valid email address");
+            return;
+        }
+
+        if (!LengthRequirementMet || !HasUpperCaseRequirementMet || !HasLowerCaseRequirementMet)
+        {
+            SetError("Please meet all password requirements");
             return;
         }
 
         if (Password != ConfirmPassword)
         {
-            SetError("两次输入的密码不一致");
+            SetError("Passwords do not match");
             return;
         }
 
@@ -53,11 +70,29 @@ public partial class RegisterViewModel : BaseViewModel
         IsBusy = true;
         try
         {
-            var (success, error) = await _authService.RegisterAsync(Email, Password);
+            var (success, error) = await _authService.RegisterAsync(Email, Password, Nickname.Trim());
             if (success)
-                await Shell.Current.GoToAsync("//Login");
+            {
+                Microsoft.Maui.Storage.Preferences.Default.Set("last_login_email", Email);
+                Microsoft.Maui.Storage.Preferences.Default.Set("last_login_password", Password);
+                await Shell.Current.GoToAsync("//ProfileSetup");
+            }
             else
-                SetError(error ?? "注册失败");
+            {
+                var msg = error ?? "Registration failed";
+                if (error?.Contains("email") == true)
+                {
+                    msg = "This email is already in use, please use another one";
+                    SetError(msg);
+                    var page = Application.Current?.Windows?.FirstOrDefault()?.Page;
+                    if (page != null)
+                        await page.DisplayAlertAsync("Email Already Used", msg, "OK");
+                }
+                else
+                {
+                    SetError(msg);
+                }
+            }
         }
         finally
         {
